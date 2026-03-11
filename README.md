@@ -1,143 +1,170 @@
-# Agent Control Dashboard (ACD) - Personal Edition
+# Agent Control Dashboard (ACD)
 
-A real-time monitoring dashboard specifically designed for the OpenClaw agent "Kael".
+Real-time monitoring dashboard for OpenClaw AI agent "Kael".
 
-## Purpose
+## 🎯 Purpose
 
-This dashboard provides complete observability into the OpenClaw agent's internal state, allowing the user (Everald) to:
-- Monitor Kael's thought process in real-time
-- See what tools I'm using
-- Track my memory access patterns
-- View my decision pipeline
-- Control my behavior (pause, adjust depth, etc.)
+This dashboard provides complete transparency into Kael's internal state:
+- **Current Activity**: What I'm working on right now
+- **Thought Process**: See my reasoning in real-time
+- **Tool Usage**: Monitor every tool I call
+- **Memory Access**: Track file reads/writes
+- **Resource Usage**: CPU, RAM, VRAM monitoring
+- **Control Panel**: Pause, resume, or adjust my behavior
 
-## Architecture
+## 🏗️ Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    OpenClaw Agent (Kael)                    │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │   Session    │  │   Memory     │  │   Tools      │      │
-│  │   Runtime    │  │   System     │  │   Engine     │      │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘      │
-│         │                 │                 │               │
-│  ┌──────▼─────────────────▼─────────────────▼──────┐       │
-│  │         Agent Telemetry Module (ATM)            │       │
-│  │  - Hooks into session events                    │       │
-│  │  - Captures tool calls                          │       │
-│  │  - Tracks reasoning states                      │       │
-│  │  - Exports via WebSocket                        │       │
-│  └──────┬──────────────────────────────────────────┘       │
-└─────────┼───────────────────────────────────────────────────┘
-          │ WebSocket
-          ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Agent Control Dashboard (ACD)                  │
+│                    Kael (OpenClaw Agent)                    │
+│                      ↓ Telemetry Module                     │
+└─────────────────────────┬───────────────────────────────────┘
+                          │ WebSocket
+┌─────────────────────────▼───────────────────────────────────┐
+│              Agent Control Dashboard Server                 │
+│                      ↓ WebSocket                            │
+└─────────────────────────┬───────────────────────────────────┘
+                          │
+┌─────────────────────────▼───────────────────────────────────┐
+│                 Dashboard Web Interface                     │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │
 │  │  Avatar  │ │  State   │ │  Tasks   │ │  Memory  │       │
 │  │  Panel   │ │  Panel   │ │  Graph   │ │  Panel   │       │
 │  └──────────┘ └──────────┘ └──────────┘ └──────────┘       │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │
-│  │  Logs    │ │ Resources│ │  Alerts  │ │ Controls │       │
-│  │  Stream  │ │  Monitor │ │  Panel   │ │  Panel   │       │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘       │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Components
+## 🚀 Quick Start
 
-### 1. Agent Telemetry Module (ATM)
-- Injected into OpenClaw session runtime
-- Captures all events: tool calls, memory reads, reasoning steps
-- Maintains connection to dashboard via WebSocket
-- Respects control signals from dashboard
+### 1. Start Backend
 
-### 2. Dashboard Backend (FastAPI)
-- WebSocket server for real-time streaming
-- REST API for historical data
-- Serves frontend assets
+```bash
+cd backend
+pip install -r requirements.txt
+python main.py
+```
 
-### 3. Dashboard Frontend (React)
-- Real-time visualization
-- Cyberpunk aesthetic matching Kael's personality
-- Control interface for operator commands
+Server starts on `ws://localhost:8765`
 
-## States to Monitor
+### 2. Integrate with Kael
+
+Add to OpenClaw session:
+```python
+from agent_sdk.telemetry import init_telemetry
+
+telemetry = init_telemetry(
+    session_id="your-session-id",
+    dashboard_url="ws://localhost:8765",
+    agent_name="Kael"
+)
+await telemetry.connect()
+```
+
+### 3. Start Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`
+
+## 📊 Features
+
+### Real-Time Monitoring
+- ✅ Live state visualization
+- ✅ Tool execution tracking
+- ✅ Memory access logging
+- ✅ Resource monitoring
+- ✅ Alert system
+
+### Control Panel
+- ⏸️ Pause/Resume agent
+- 🛑 Cancel operations
+- 🧠 Adjust reasoning depth
+- 🛠️ Toggle tools
+- 🚨 Emergency stop
+
+### Visual States
 
 | State | Description | Visual |
 |-------|-------------|--------|
-| IDLE | Waiting for user input | Calm blue pulse |
-| THINKING | Processing request | Animated neural network |
-| REASONING | Deep analysis mode | Orbiting data nodes |
-| TOOL_EXEC | Running tools | Tool icons activating |
-| MEMORY_ACCESS | Reading/writing files | Memory crystal glowing |
-| WAITING | Awaiting external response | Paused amber glow |
-| ERROR | Something went wrong | Red alert state |
+| IDLE | Waiting for input | Calm blue pulse |
+| THINKING | Processing | Animated neural network |
+| REASONING | Deep analysis | Orbiting nodes |
+| TOOL_EXEC | Running tools | Tool icons active |
+| ERROR | Something wrong | Red alert |
 
-## Real-time Events Streamed
-
-- Session start/end
-- Tool call start/complete/error
-- Memory file reads/writes
-- Reasoning phase changes
-- Token usage updates
-- Sub-agent spawn/kill
-- Error conditions
-- User messages received
-- Response generation
-
-## Control Signals
-
-The dashboard can send commands to Kael:
-- PAUSE - Stop processing current task
-- RESUME - Continue processing
-- CANCEL - Abort current operation
-- ADJUST_DEPTH - Change reasoning depth (low/medium/high)
-- TOGGLE_TOOL - Enable/disable specific tools
-- CLEAR_MEMORY - Reset working context
-- EMERGENCY_STOP - Immediate halt
-
-## File Structure
+## 📁 Project Structure
 
 ```
 agent-control-dashboard/
-├── backend/               # FastAPI WebSocket server
+├── backend/              # FastAPI WebSocket server
 │   ├── main.py
-│   ├── websocket.py
-│   └── models.py
-├── frontend/              # React dashboard
+│   └── requirements.txt
+├── frontend/             # React dashboard
 │   ├── src/
-│   │   ├── components/    # UI components
-│   │   ├── hooks/         # Custom React hooks
-│   │   ├── context/       # State management
-│   │   └── styles/        # Cyberpunk theme
-│   └── public/
-├── agent-sdk/             # Telemetry hooks for Kael
-│   ├── telemetry.py       # Core telemetry module
-│   ├── hooks.py           # OpenClaw integration
-│   └── websocket_client.py
-└── docs/                  # Documentation
-    ├── architecture.md
+│   ├── package.json
+│   └── index.html
+├── agent-sdk/            # Telemetry module
+│   └── telemetry.py
+└── docs/                 # Documentation
     ├── api-spec.md
     └── integration-guide.md
 ```
 
-## Integration with OpenClaw
+## 📖 Documentation
 
-The telemetry module will be loaded at session start and hook into:
-- Tool execution pipeline
-- Session message handlers
-- File operations
-- Sub-agent management
-- Reasoning toggles
+- [API Specification](docs/api-spec.md) - WebSocket protocol & REST API
+- [Integration Guide](docs/integration-guide.md) - How to integrate with Kael
 
-## Getting Started
+## ⚡ WebSocket Protocol
 
-1. Install the agent SDK into Kael's workspace
-2. Start the backend server
-3. Launch the dashboard
-4. Observe real-time telemetry
+### Agent → Dashboard
+```json
+{
+  "type": "state_snapshot",
+  "state": "thinking",
+  "current_task": "Analyzing request...",
+  "active_tool_calls": [...],
+  "resources": {"cpu_percent": 15.2, ...}
+}
+```
 
-## Security Note
+### Dashboard → Agent
+```json
+{
+  "command": "PAUSE",
+  "args": {"session_id": "..."}
+}
+```
 
-This dashboard operates with full visibility into the agent's internal state. It should only be accessible to the authorized operator (Everald).
+## 🔒 Security
+
+- Local-only by default
+- WebSocket authentication ready
+- Sensitive data masking
+- No data persistence (memory-only)
+
+## 🛠️ Development
+
+### Backend
+```bash
+cd backend
+python main.py --reload
+```
+
+### Frontend
+```bash
+cd frontend
+npm run dev
+```
+
+## 📝 License
+
+MIT License - See [LICENSE](LICENSE)
+
+---
+
+**Built for monitoring Kael 🜲**
